@@ -30,6 +30,7 @@ export interface ApplicationSettings extends BaseApplicationSetting {
     debug: boolean;
     // Basic Settings
     theme: string;
+    colorTheme: string;
     fontSize: number;
     timeZone: string;
     autoUpdateExchangeRatesData: boolean;
@@ -168,6 +169,7 @@ export const DEFAULT_APPLICATION_SETTINGS: ApplicationSettings = {
     debug: false,
     // Basic Settings
     theme: 'auto',
+    colorTheme: 'default',
     fontSize: 1,
     timeZone: '',
     autoUpdateExchangeRatesData: true,

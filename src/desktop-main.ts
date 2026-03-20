@@ -46,6 +46,7 @@ import { VToolbar } from 'vuetify/components/VToolbar';
 import { VTooltip } from 'vuetify/components/VTooltip';
 import { VWindow, VWindowItem } from 'vuetify/components/VWindow';
 import type { LocaleInstance } from 'vuetify/lib/framework.d.ts';
+import type { ThemeDefinition } from 'vuetify';
 
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg';
 import 'vuetify/styles';
@@ -72,6 +73,7 @@ import draggable from 'vuedraggable';
 import router from '@/router/desktop.ts';
 
 import { DecimalSeparator } from '@/core/numeral.ts';
+import { ALL_COLOR_THEMES } from '@/core/theme.ts';
 import { getI18nOptions, getRtlLocales } from '@/locales/helpers.ts';
 
 import PinCodeInput from '@/components/common/PinCodeInput.vue';
@@ -127,6 +129,160 @@ import App from './DesktopApp.vue';
 const app = createApp(App);
 const pinia = createPinia();
 const i18n = createI18n(getI18nOptions()) as I18n<Record<string, unknown>, Record<string, unknown>, Record<string, unknown>, string, false>;
+
+function buildVuetifyThemes(): Record<string, ThemeDefinition> {
+    const themes: Record<string, ThemeDefinition> = {};
+
+    for (const colorTheme of ALL_COLOR_THEMES) {
+        const lightKey = colorTheme.type === 'default' ? 'light' : `${colorTheme.type}-light`;
+        const darkKey = colorTheme.type === 'default' ? 'dark' : `${colorTheme.type}-dark`;
+
+        themes[lightKey] = {
+            dark: false,
+            colors: {
+                'primary': colorTheme.primaryColor,
+                'primary-darken-1': colorTheme.primaryDarkenColor,
+                'on-primary': '#ffffff',
+                'secondary': '#8c8c8c',
+                'secondary-darken-1': '#595754',
+                'on-secondary': '#ffffff',
+                'success': '#4cd964',
+                'success-darken-1': '#40b654',
+                'on-success': '#ffffff',
+                'info': '#2196f3',
+                'info-darken-1': '#1e85d7',
+                'on-info': '#ffffff',
+                'warning': '#ff9500',
+                'warning-darken-1': '#de8201',
+                'on-warning': '#ffffff',
+                'error': '#ff3b30',
+                'error-darken-1': '#e1342b',
+                'on-error': '#ffffff',
+                'teal': '#009688',
+                'background': colorTheme.lightBackground,
+                'on-background': colorTheme.lightOnBackground,
+                'surface': colorTheme.lightSurface,
+                'on-surface': colorTheme.lightOnBackground,
+                'notification-background': '#ffffff',
+                'on-notification-background': '#000',
+                'grey': '#8c8c8c',
+                'grey-50': '#fafafa',
+                'grey-100': '#f0f2f8',
+                'grey-200': '#eeeeee',
+                'grey-300': '#e0e0e0',
+                'grey-400': '#bdbdbd',
+                'grey-500': '#9e9e9e',
+                'grey-600': '#757575',
+                'grey-700': '#616161',
+                'grey-800': '#424242',
+                'grey-900': '#212121',
+                'perfect-scrollbar-thumb': '#dedcda',
+                'skin-bordered-background': colorTheme.lightSurface,
+                'skin-bordered-surface': colorTheme.lightSurface,
+                'expansion-panel-text-custom-bg': '#fafafa'
+            },
+            variables: {
+                'code-color': '#ff8000',
+                'overlay-scrim-background': colorTheme.lightOnBackground,
+                'tooltip-background': '#212121',
+                'tooltip-color': '#ffffff',
+                'overlay-scrim-opacity': 0.5,
+                'hover-opacity': 0.04,
+                'focus-opacity': 0.1,
+                'selected-opacity': 0.08,
+                'activated-opacity': 0.16,
+                'pressed-opacity': 0.14,
+                'dragged-opacity': 0.1,
+                'disabled-opacity': 0.4,
+                'border-color': colorTheme.lightOnBackground,
+                'border-opacity': 0.12,
+                'table-header-color': colorTheme.lightBackground,
+                'high-emphasis-opacity': 0.9,
+                'medium-emphasis-opacity': 0.7,
+                'shadow-key-umbra-color': colorTheme.lightOnBackground,
+                'shadow-xs-opacity': '0.16',
+                'shadow-sm-opacity': '0.18',
+                'shadow-md-opacity': '0.20',
+                'shadow-lg-opacity': '0.22',
+                'shadow-xl-opacity': '0.24',
+            }
+        };
+
+        themes[darkKey] = {
+            dark: true,
+            colors: {
+                'primary': colorTheme.primaryColor,
+                'primary-darken-1': colorTheme.primaryDarkenColor,
+                'on-primary': '#ffffff',
+                'secondary': '#9d9b99',
+                'secondary-darken-1': '#3e3d3c',
+                'on-secondary': '#fff',
+                'success': '#4cd964',
+                'success-darken-1': '#40b654',
+                'on-success': '#ffffff',
+                'info': '#2196f3',
+                'info-darken-1': '#1e85d7',
+                'on-info': '#ffffff',
+                'warning': '#ff9500',
+                'warning-darken-1': '#de8201',
+                'on-warning': '#ffffff',
+                'error': '#ff3b30',
+                'error-darken-1': '#e1342b',
+                'on-error': '#ffffff',
+                'teal': '#009688',
+                'background': colorTheme.darkBackground,
+                'on-background': colorTheme.darkOnBackground,
+                'surface': colorTheme.darkSurface,
+                'on-surface': colorTheme.darkOnBackground,
+                'notification-background': '#1e1e1e',
+                'on-notification-background': '#fff',
+                'grey': '#4d4c4b',
+                'grey-50': '#212121',
+                'grey-100': '#424242',
+                'grey-200': '#616161',
+                'grey-300': '#757575',
+                'grey-400': '#909090',
+                'grey-500': '#a2a2a2',
+                'grey-600': '#b4b4b4',
+                'grey-700': '#c6c6c6',
+                'grey-800': '#d8d8d8',
+                'grey-900': '#eaeaea',
+                'perfect-scrollbar-thumb': '#725b4a',
+                'skin-bordered-background': colorTheme.darkSurface,
+                'skin-bordered-surface': colorTheme.darkSurface,
+                'expansion-panel-text-custom-bg': colorTheme.darkSurface
+            },
+            variables: {
+                'code-color': '#ff8000',
+                'overlay-scrim-background': colorTheme.darkSurface,
+                'tooltip-background': '#333333',
+                'tooltip-color': '#eeeeee',
+                'overlay-scrim-opacity': 0.6,
+                'hover-opacity': 0.04,
+                'focus-opacity': 0.1,
+                'selected-opacity': 0.08,
+                'activated-opacity': 0.16,
+                'pressed-opacity': 0.14,
+                'disabled-opacity': 0.4,
+                'dragged-opacity': 0.1,
+                'border-color': colorTheme.darkOnBackground,
+                'border-opacity': 0.12,
+                'table-header-color': colorTheme.darkSurface,
+                'high-emphasis-opacity': 0.9,
+                'medium-emphasis-opacity': 0.7,
+                'shadow-key-umbra-color': colorTheme.darkSurface,
+                'shadow-xs-opacity': '0.20',
+                'shadow-sm-opacity': '0.22',
+                'shadow-md-opacity': '0.24',
+                'shadow-lg-opacity': '0.26',
+                'shadow-xl-opacity': '0.28',
+            }
+        };
+    }
+
+    return themes;
+}
+
 const vuetify = createVuetify({
     components: {
         VAlert,
@@ -299,152 +455,7 @@ const vuetify = createVuetify({
     },
     theme: {
         defaultTheme: 'light',
-        themes: {
-            light: {
-                dark: false,
-                colors: {
-                    'primary': '#c67e48',
-                    'primary-darken-1': '#b67443',
-                    'on-primary': '#ffffff',
-                    'secondary': '#8c8c8c',
-                    'secondary-darken-1': '#595754',
-                    'on-secondary': '#ffffff',
-                    'success': '#4cd964',
-                    'success-darken-1': '#40b654',
-                    'on-success': '#ffffff',
-                    'info': '#2196f3',
-                    'info-darken-1': '#1e85d7',
-                    'on-info': '#ffffff',
-                    'warning': '#ff9500',
-                    'warning-darken-1': '#de8201',
-                    'on-warning': '#ffffff',
-                    'error': '#ff3b30',
-                    'error-darken-1': '#e1342b',
-                    'on-error': '#ffffff',
-                    'teal': '#009688',
-                    'background': '#faf8f4',
-                    'on-background': '#413935',
-                    'surface': '#fff',
-                    'on-surface': '#413935',
-                    'notification-background': '#ffffff',
-                    'on-notification-background': '#000',
-                    'grey': '#8c8c8c',
-                    'grey-50': '#fafafa',
-                    'grey-100': '#f0f2f8',
-                    'grey-200': '#eeeeee',
-                    'grey-300': '#e0e0e0',
-                    'grey-400': '#bdbdbd',
-                    'grey-500': '#9e9e9e',
-                    'grey-600': '#757575',
-                    'grey-700': '#616161',
-                    'grey-800': '#424242',
-                    'grey-900': '#212121',
-                    'perfect-scrollbar-thumb': '#dedcda',
-                    'skin-bordered-background': '#fff',
-                    'skin-bordered-surface': '#fff',
-                    'expansion-panel-text-custom-bg': '#fafafa'
-                },
-                variables: {
-                    'code-color': '#ff8000',
-                    'overlay-scrim-background': '#413935',
-                    'tooltip-background': '#212121',
-                    'tooltip-color': '#ffffff',
-                    'overlay-scrim-opacity': 0.5,
-                    'hover-opacity': 0.04,
-                    'focus-opacity': 0.1,
-                    'selected-opacity': 0.08,
-                    'activated-opacity': 0.16,
-                    'pressed-opacity': 0.14,
-                    'dragged-opacity': 0.1,
-                    'disabled-opacity': 0.4,
-                    'border-color': '#413f3b',
-                    'border-opacity': 0.12,
-                    'table-header-color': '#fdfcf9',
-                    'high-emphasis-opacity': 0.9,
-                    'medium-emphasis-opacity': 0.7,
-
-                    // 👉 shadows
-                    'shadow-key-umbra-color': '#413935',
-                    'shadow-xs-opacity': '0.16',
-                    'shadow-sm-opacity': '0.18',
-                    'shadow-md-opacity': '0.20',
-                    'shadow-lg-opacity': '0.22',
-                    'shadow-xl-opacity': '0.24',
-                }
-            },
-            dark: {
-                dark: true,
-                colors: {
-                    'primary': '#c67e48',
-                    'primary-darken-1': '#b67443',
-                    'on-primary': '#ffffff',
-                    'secondary': '#9d9b99',
-                    'secondary-darken-1': '#3e3d3c',
-                    'on-secondary': '#fff',
-                    'success': '#4cd964',
-                    'success-darken-1': '#40b654',
-                    'on-success': '#ffffff',
-                    'info': '#2196f3',
-                    'info-darken-1': '#1e85d7',
-                    'on-info': '#ffffff',
-                    'warning': '#ff9500',
-                    'warning-darken-1': '#de8201',
-                    'on-warning': '#ffffff',
-                    'error': '#ff3b30',
-                    'error-darken-1': '#e1342b',
-                    'on-error': '#ffffff',
-                    'teal': '#009688',
-                    'background': '#060504',
-                    'on-background': '#fcf0e3',
-                    'surface': '#1a1a1a',
-                    'on-surface': '#fcf0e3',
-                    'notification-background': '#1e1e1e',
-                    'on-notification-background': '#fff',
-                    'grey': '#4d4c4b',
-                    'grey-50': '#212121',
-                    'grey-100': '#424242',
-                    'grey-200': '#616161',
-                    'grey-300': '#757575',
-                    'grey-400': '#909090',
-                    'grey-500': '#a2a2a2',
-                    'grey-600': '#b4b4b4',
-                    'grey-700': '#c6c6c6',
-                    'grey-800': '#d8d8d8',
-                    'grey-900': '#eaeaea',
-                    'perfect-scrollbar-thumb': '#725b4a',
-                    'skin-bordered-background': '#4b3b2d',
-                    'skin-bordered-surface': '#4b3b2d',
-                    'expansion-panel-text-custom-bg': '#503f33'
-                },
-                variables: {
-                    'code-color': '#ff8000',
-                    'overlay-scrim-background': '#1a1a1a',
-                    'tooltip-background': '#333333',
-                    'tooltip-color': '#eeeeee',
-                    'overlay-scrim-opacity': 0.6,
-                    'hover-opacity': 0.04,
-                    'focus-opacity': 0.1,
-                    'selected-opacity': 0.08,
-                    'activated-opacity': 0.16,
-                    'pressed-opacity': 0.14,
-                    'disabled-opacity': 0.4,
-                    'dragged-opacity': 0.1,
-                    'border-color': '#edece9',
-                    'border-opacity': 0.12,
-                    'table-header-color': '#242322',
-                    'high-emphasis-opacity': 0.9,
-                    'medium-emphasis-opacity': 0.7,
-
-                    // 👉 Shadows
-                    'shadow-key-umbra-color': '#383736',
-                    'shadow-xs-opacity': '0.20',
-                    'shadow-sm-opacity': '0.22',
-                    'shadow-md-opacity': '0.24',
-                    'shadow-lg-opacity': '0.26',
-                    'shadow-xl-opacity': '0.28',
-                }
-            }
-        }
+        themes: buildVuetifyThemes()
     },
     locale: {
         rtl: getRtlLocales(),

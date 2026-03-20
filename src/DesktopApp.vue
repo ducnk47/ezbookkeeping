@@ -30,7 +30,7 @@ import { useTokensStore } from '@/stores/token.ts';
 import { useExchangeRatesStore } from '@/stores/exchangeRates.ts';
 
 import { APPLICATION_LOGO_PATH } from '@/consts/asset.ts';
-import { ThemeType } from '@/core/theme.ts';
+import { ThemeType, ColorThemeType } from '@/core/theme.ts';
 import { isProduction } from '@/lib/version.ts';
 import { initMapProvider } from '@/lib/map/index.ts';
 import { isUserLogined, isUserUnlocked } from '@/lib/userstate.ts';
@@ -40,6 +40,20 @@ import { getSystemTheme, setExpenseAndIncomeAmountColor } from '@/lib/ui/common.
 const { tt, getCurrentLanguageInfo, setLanguage, initLocale } = useI18n();
 
 const theme = useTheme();
+
+function getVuetifyThemeName(themeMode: string, colorTheme: string): string {
+    const isDefaultColor = !colorTheme || colorTheme === ColorThemeType.Default;
+    const lightName = isDefaultColor ? ThemeType.Light : `${colorTheme}-light`;
+    const darkName = isDefaultColor ? ThemeType.Dark : `${colorTheme}-dark`;
+
+    if (themeMode === ThemeType.Light) {
+        return lightName;
+    } else if (themeMode === ThemeType.Dark) {
+        return darkName;
+    } else {
+        return getSystemTheme() === ThemeType.Dark ? darkName : lightName;
+    }
+}
 
 const rootStore = useRootStore();
 const settingsStore = useSettingsStore();
@@ -85,20 +99,16 @@ watch(currentNotificationContent, (newValue) => {
 });
 
 if (settingsStore.appSettings.theme === ThemeType.Light) {
-    theme.change(ThemeType.Light);
+    theme.change(getVuetifyThemeName(ThemeType.Light, settingsStore.appSettings.colorTheme));
 } else if (settingsStore.appSettings.theme === ThemeType.Dark) {
-    theme.change(ThemeType.Dark);
+    theme.change(getVuetifyThemeName(ThemeType.Dark, settingsStore.appSettings.colorTheme));
 } else {
-    theme.change(getSystemTheme());
+    theme.change(getVuetifyThemeName('auto', settingsStore.appSettings.colorTheme));
 }
 
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
     if (settingsStore.appSettings.theme === 'auto') {
-        if (e.matches) {
-            theme.change(ThemeType.Dark);
-        } else {
-            theme.change(ThemeType.Light);
-        }
+        theme.change(getVuetifyThemeName(e.matches ? ThemeType.Dark : ThemeType.Light, settingsStore.appSettings.colorTheme));
     }
 });
 

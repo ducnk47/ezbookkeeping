@@ -13,6 +13,11 @@ import { type NameValue, type TypeAndDisplayName, keysIfValueEquals, values } fr
 import type { LocalizedTimezoneInfo } from '@/core/timezone.ts';
 import { CategoryType } from '@/core/category.ts';
 import type { Account } from '@/models/account.ts';
+import { ALL_COLOR_THEMES } from '@/core/theme.ts';
+
+export interface ColorThemeOption extends NameValue {
+    primaryColor: string;
+}
 
 import { isObjectEmpty } from '@/lib/common.ts';
 import { getCurrentUnixTime } from '@/lib/datetime.ts';
@@ -36,6 +41,14 @@ export function useAppSettingPageBase() {
             { name: tt('Light'), value: 'light' },
             { name: tt('Dark'), value: 'dark' }
         ];
+    });
+
+    const allColorThemes = computed<ColorThemeOption[]>(() => {
+        return ALL_COLOR_THEMES.map(ct => ({
+            name: tt(ct.type.charAt(0).toUpperCase() + ct.type.slice(1)),
+            value: ct.type,
+            primaryColor: ct.primaryColor
+        }));
     });
 
     const allTimezones = computed<LocalizedTimezoneInfo[]>(() => getAllTimezones(getCurrentUnixTime(), true));
@@ -225,6 +238,7 @@ export function useAppSettingPageBase() {
         loadingTransactionCategories,
         // computed states
         allThemes,
+        allColorThemes,
         allTimezones,
         allTimezoneTypesUsedForStatistics,
         allCurrencySortingTypes,

@@ -89,6 +89,10 @@ export function getTheme(): string {
     return getApplicationSettings().theme;
 }
 
+export function getColorTheme(): string {
+    return getApplicationSettings().colorTheme;
+}
+
 export function getTimeZone(): string {
     return getApplicationSettings().timeZone;
 }

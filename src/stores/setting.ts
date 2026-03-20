@@ -139,6 +139,11 @@ export const useSettingsStore = defineStore('settings', () => {
         appSettings.value.theme = value;
     }
 
+    function setColorTheme(value: string): void {
+        updateApplicationSettingsValue('colorTheme', value);
+        appSettings.value.colorTheme = value;
+    }
+
     function setFontSize(value: number): void {
         updateApplicationSettingsValue('fontSize', value);
         appSettings.value.fontSize = value;
@@ -522,6 +527,7 @@ export const useSettingsStore = defineStore('settings', () => {
         // functions
         // -- Basic Settings
         setTheme,
+        setColorTheme,
         setFontSize,
         setTimeZone,
         setAutoUpdateExchangeRatesData,

@@ -18,6 +18,40 @@
                             </v-col>
 
                             <v-col cols="12" md="6">
+                                <v-select
+                                    item-title="name"
+                                    item-value="value"
+                                    persistent-placeholder
+                                    :label="tt('Color Theme')"
+                                    :placeholder="tt('Color Theme')"
+                                    :items="allColorThemes"
+                                    v-model="currentColorTheme"
+                                >
+                                    <template #item="{ props: itemProps, item }">
+                                        <v-list-item v-bind="itemProps">
+                                            <template #prepend>
+                                                <v-avatar
+                                                    size="20"
+                                                    class="me-2"
+                                                    :style="{ backgroundColor: item.raw.primaryColor }"
+                                                />
+                                            </template>
+                                        </v-list-item>
+                                    </template>
+                                    <template #selection="{ item }">
+                                        <div class="d-flex align-center">
+                                            <v-avatar
+                                                size="16"
+                                                class="me-2"
+                                                :style="{ backgroundColor: item.raw.primaryColor }"
+                                            />
+                                            <span>{{ item.raw.name }}</span>
+                                        </div>
+                                    </template>
+                                </v-select>
+                            </v-col>
+
+                            <v-col cols="12" md="6">
                                 <v-autocomplete
                                     item-title="displayNameWithUtcOffset"
                                     item-value="name"
@@ -389,7 +423,7 @@ import { useAccountsStore } from '@/stores/account.ts';
 import { useTransactionCategoriesStore } from '@/stores/transactionCategory.ts';
 
 import type { LocalizedSwitchOption } from '@/core/base.ts';
-import { ThemeType } from '@/core/theme.ts';
+import { ThemeType, ColorThemeType } from '@/core/theme.ts';
 import { type LocalizedDateRange, DateRangeScene } from '@/core/datetime.ts';
 import { CategoryType } from '@/core/category.ts';
 
@@ -405,6 +439,7 @@ const {
     loadingAccounts,
     loadingTransactionCategories,
     allThemes,
+    allColorThemes,
     allTimezones,
     allTimezoneTypesUsedForStatistics,
     allCurrencySortingTypes,
@@ -449,10 +484,39 @@ const currentTheme = computed<string>({
         if (value !== settingsStore.appSettings.theme) {
             settingsStore.setTheme(value);
 
-            if (value === ThemeType.Light || value === ThemeType.Dark) {
-                theme.change(value);
+            const colorTheme = settingsStore.appSettings.colorTheme;
+            const isDefaultColor = !colorTheme || colorTheme === ColorThemeType.Default;
+            const lightName = isDefaultColor ? 'light' : `${colorTheme}-light`;
+            const darkName = isDefaultColor ? 'dark' : `${colorTheme}-dark`;
+
+            if (value === ThemeType.Light) {
+                theme.change(lightName);
+            } else if (value === ThemeType.Dark) {
+                theme.change(darkName);
             } else {
-                theme.change(getSystemTheme());
+                theme.change(getSystemTheme() === ThemeType.Dark ? darkName : lightName);
+            }
+        }
+    }
+});
+
+const currentColorTheme = computed<string>({
+    get: () => settingsStore.appSettings.colorTheme,
+    set: (value: string) => {
+        if (value !== settingsStore.appSettings.colorTheme) {
+            settingsStore.setColorTheme(value);
+
+            const themeMode = settingsStore.appSettings.theme;
+            const isDefaultColor = !value || value === ColorThemeType.Default;
+            const lightName = isDefaultColor ? 'light' : `${value}-light`;
+            const darkName = isDefaultColor ? 'dark' : `${value}-dark`;
+
+            if (themeMode === ThemeType.Light) {
+                theme.change(lightName);
+            } else if (themeMode === ThemeType.Dark) {
+                theme.change(darkName);
+            } else {
+                theme.change(getSystemTheme() === ThemeType.Dark ? darkName : lightName);
             }
         }
     }

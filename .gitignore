@@ -161,3 +161,15 @@ package/
 data/
 storage/
 log/
+
+# Playwright browser QA reports (keep test-results/README.md)
+test-results/browser-qa-report.md
+test-results/browser-qa-report.json
+
+# Cursor IDE
+.cursor/
+
+# Feature documentation
+docs/
+
+.gitignore

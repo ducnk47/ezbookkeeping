@@ -36,6 +36,25 @@
                 </list-item-selection-popup>
             </f7-list-item>
 
+            <f7-list-item
+                link="#"
+                :title="tt('Color Theme')"
+                :after="findNameByValue(allColorThemes, currentColorTheme)"
+                @click="showColorThemePopup = true"
+            >
+                <list-item-selection-popup value-type="item"
+                                           key-field="value" value-field="value"
+                                           title-field="name"
+                                           :title="tt('Color Theme')"
+                                           :enable-filter="true"
+                                           :filter-placeholder="tt('Color Theme')"
+                                           :filter-no-items-text="tt('No results')"
+                                           :items="allColorThemes"
+                                           v-model:show="showColorThemePopup"
+                                           v-model="currentColorTheme">
+                </list-item-selection-popup>
+            </f7-list-item>
+
             <f7-list-item :title="tt('Text Size')" link="/settings/textsize"></f7-list-item>
 
             <f7-list-item
@@ -141,7 +160,7 @@ const props = defineProps<{
 
 const { tt, formatDateTimeToLongDate, initLocale } = useI18n();
 const { showToast, showConfirm } = useI18nUIComponents();
-const { allThemes, allTimezones, timeZone, isAutoUpdateExchangeRatesData, showAccountBalance } = useAppSettingPageBase();
+const { allThemes, allColorThemes, allTimezones, timeZone, isAutoUpdateExchangeRatesData, showAccountBalance } = useAppSettingPageBase();
 
 const rootStore = useRootStore();
 const settingsStore = useSettingsStore();
@@ -152,6 +171,7 @@ const version = `${getClientDisplayVersion()}`;
 
 const logouting = ref<boolean>(false);
 const showThemePopup = ref<boolean>(false);
+const showColorThemePopup = ref<boolean>(false);
 const showTimezonePopup = ref<boolean>(false);
 
 const currentNickName = computed<string>(() => userStore.currentUserNickname || tt('User'));
@@ -161,6 +181,16 @@ const currentTheme = computed<string>({
     set: value => {
         if (value !== settingsStore.appSettings.theme) {
             settingsStore.setTheme(value);
+            location.reload();
+        }
+    }
+});
+
+const currentColorTheme = computed<string>({
+    get: () => settingsStore.appSettings.colorTheme,
+    set: value => {
+        if (value !== settingsStore.appSettings.colorTheme) {
+            settingsStore.setColorTheme(value);
             location.reload();
         }
     }

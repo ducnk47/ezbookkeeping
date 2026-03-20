@@ -21,11 +21,11 @@ import { useTokensStore } from '@/stores/token.ts';
 import { useExchangeRatesStore } from '@/stores/exchangeRates.ts';
 
 import { APPLICATION_LOGO_PATH } from '@/consts/asset.ts';
-import { ThemeType } from '@/core/theme.ts';
+import { ThemeType, ColorThemeType, ALL_COLOR_THEMES } from '@/core/theme.ts';
 
 import { isFunction } from '@/lib/common.ts';
 import { isProduction } from '@/lib/version.ts';
-import { getTheme, isEnableSwipeBack, isEnableAnimate } from '@/lib/settings.ts';
+import { getTheme, getColorTheme, isEnableSwipeBack, isEnableAnimate } from '@/lib/settings.ts';
 import { initMapProvider } from '@/lib/map/index.ts';
 import { isUserLogined, isUserUnlocked } from '@/lib/userstate.ts';
 import { updateMapCacheExpiration } from '@/lib/cache.ts';
@@ -45,7 +45,11 @@ const f7params = ref<Framework7Parameters>({
     name: 'ezBookkeeping',
     theme: 'ios',
     colors: {
-        primary: '#c67e48'
+        primary: (() => {
+            const colorThemeType = getColorTheme() as ColorThemeType;
+            const colorThemeDef = ALL_COLOR_THEMES.find(t => t.type === colorThemeType);
+            return colorThemeDef ? colorThemeDef.primaryColor : '#c67e48';
+        })()
     },
     routes: routes,
     darkMode: (() => {

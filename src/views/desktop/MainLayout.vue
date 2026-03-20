@@ -130,6 +130,27 @@
                                :icon="true" @click="(currentTheme === 'light' ? currentTheme = 'dark' : (currentTheme === 'dark' ? currentTheme = 'auto' : currentTheme = 'light'))">
                             <v-icon :icon="(currentTheme === 'light' ? mdiWeatherSunny : (currentTheme === 'dark' ? mdiWeatherNight : mdiThemeLightDark))" size="24" />
                         </v-btn>
+                        <v-btn color="primary" variant="text" class="me-2" :icon="true">
+                            <v-icon :icon="mdiPalette" size="24" />
+                            <v-menu activator="parent" location="bottom end" offset="8px" :close-on-content-click="false">
+                                <v-card min-width="200" class="pa-2">
+                                    <v-card-text class="pa-1">
+                                        <div class="d-flex gap-2 flex-wrap justify-center">
+                                            <v-btn
+                                                v-for="ct in allColorThemes"
+                                                :key="ct.type"
+                                                :title="ct.type"
+                                                density="compact"
+                                                :variant="currentColorTheme === ct.type ? 'elevated' : 'tonal'"
+                                                size="36"
+                                                :style="{ backgroundColor: ct.primaryColor, minWidth: '36px', width: '36px', height: '36px' }"
+                                                @click="currentColorTheme = ct.type"
+                                            />
+                                        </div>
+                                    </v-card-text>
+                                </v-card>
+                            </v-menu>
+                        </v-btn>
                         <v-avatar class="cursor-pointer" variant="tonal"
                                   :color="currentUserAvatar ? 'rgba(0,0,0,0)' : 'primary'">
                             <v-img :src="currentUserAvatar" v-if="currentUserAvatar">
@@ -219,7 +240,7 @@ import { useUserStore } from '@/stores/user.ts';
 import { useDesktopPageStore } from '@/stores/desktopPage.ts';
 
 import { APPLICATION_LOGO_PATH } from '@/consts/asset.ts';
-import { ThemeType } from '@/core/theme.ts';
+import { ThemeType, ColorThemeType, ALL_COLOR_THEMES } from '@/core/theme.ts';
 
 import { getShareCacheImageBlob } from '@/lib/cache.ts';
 import { isUserScheduledTransactionEnabled } from '@/lib/server_settings.ts';
@@ -248,7 +269,8 @@ import {
     mdiAccount,
     mdiAccountCogOutline,
     mdiLockOutline,
-    mdiLogout
+    mdiLogout,
+    mdiPalette
 } from '@mdi/js';
 
 type SnackBarType = InstanceType<typeof SnackBar>;
@@ -286,18 +308,39 @@ const currentTheme = computed<string>({
     set: (value: string) => {
         if (value !== settingsStore.appSettings.theme) {
             settingsStore.setTheme(value);
-
-            if (value === ThemeType.Light || value === ThemeType.Dark) {
-                theme.change(value);
-            } else {
-                theme.change(getSystemTheme());
-            }
+            theme.change(getVuetifyThemeName(value, settingsStore.appSettings.colorTheme));
         }
     }
 });
 
+const currentColorTheme = computed<string>({
+    get: () => settingsStore.appSettings.colorTheme,
+    set: (value: string) => {
+        if (value !== settingsStore.appSettings.colorTheme) {
+            settingsStore.setColorTheme(value);
+            theme.change(getVuetifyThemeName(settingsStore.appSettings.theme, value));
+        }
+    }
+});
+
+const allColorThemes = ALL_COLOR_THEMES;
+
 const showAddTransactionButtonInDesktopNavbar = computed<boolean>(() => settingsStore.appSettings.showAddTransactionButtonInDesktopNavbar);
 const isEnableApplicationLock = computed<boolean>(() => settingsStore.appSettings.applicationLock);
+
+function getVuetifyThemeName(themeMode: string, colorTheme: string): string {
+    const isDefaultColor = !colorTheme || colorTheme === ColorThemeType.Default;
+    const lightName = isDefaultColor ? ThemeType.Light : `${colorTheme}-light`;
+    const darkName = isDefaultColor ? ThemeType.Dark : `${colorTheme}-dark`;
+
+    if (themeMode === ThemeType.Light) {
+        return lightName;
+    } else if (themeMode === ThemeType.Dark) {
+        return darkName;
+    } else {
+        return getSystemTheme() === ThemeType.Dark ? darkName : lightName;
+    }
+}
 
 function handleNavScroll(e: Event): void {
     isVerticalNavScrolled.value = (e.target as HTMLElement).scrollTop > 0;
