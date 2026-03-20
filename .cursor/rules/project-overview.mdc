@@ -1,0 +1,53 @@
+---
+description: Core project context for ezbookkeeping — always loaded
+alwaysApply: true
+---
+
+# ezbookkeeping — Project Overview
+
+**ezbookkeeping** is a lightweight, self-hosted personal finance web app (Go backend + Vue 3 frontend).
+
+## Stack
+
+### Backend
+- **Language:** Go 1.25
+- **Framework:** Gin (`github.com/gin-gonic/gin`)
+- **ORM:** xorm (`xorm.io/xorm`)
+- **Databases:** SQLite3, MySQL, PostgreSQL
+- **Auth:** JWT (`golang-jwt/jwt`), TOTP/2FA, OIDC
+- **Logging:** logrus (`sirupsen/logrus`)
+- **Config:** `gopkg.in/ini.v1`
+
+### Frontend
+- **Framework:** Vue 3 + TypeScript
+- **Build:** Vite 7
+- **UI:** Vuetify 3 (desktop), Framework7 9 (mobile)
+- **State:** Pinia 3
+- **HTTP:** Axios
+- **i18n:** vue-i18n 11
+- **Tests:** Jest 30 + ts-jest
+
+## Directory Layout
+
+```
+pkg/        — Go backend packages (api, services, models, auth, converters, llm, mcp)
+cmd/        — CLI command handlers (webserver, db, cron, user data)
+src/        — Vue 3 frontend (components, views, stores, router, locales, services)
+conf/       — Configuration files
+templates/  — Server-side email/html templates
+docs/       — Feature documentation (created by the feature workflow)
+testdata/   — Test fixture data
+```
+
+## Build & Test Commands
+
+| Task | Command |
+|------|---------|
+| Backend build + test | `./build.sh backend` |
+| Frontend build + test | `./build.sh frontend` |
+| Full package | `./build.sh package` |
+| Go tests only | `go test ./...` |
+| Go lint | `go vet -v ./...` |
+| Frontend tests | `npm run test` |
+| Frontend lint | `npm run lint` |
+| Dev server | `npm run serve` |

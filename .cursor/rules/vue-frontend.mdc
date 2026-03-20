@@ -1,0 +1,107 @@
+---
+description: Vue 3 + TypeScript frontend standards for ezbookkeeping
+globs: src/**/*.vue, src/**/*.ts
+alwaysApply: false
+---
+
+# Vue 3 Frontend Standards
+
+## Component Structure
+Always use Composition API with `<script setup lang="ts">` — never Options API:
+
+```vue
+<!-- GOOD -->
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import { useTransactionStore } from '@/stores/transaction'
+
+const store = useTransactionStore()
+const amount = ref<number>(0)
+</script>
+
+<!-- BAD -->
+<script>
+export default {
+  data() { return { amount: 0 } }
+}
+</script>
+```
+
+## Props & Emits
+Always type props and emits explicitly:
+
+```typescript
+const props = defineProps<{
+  transactionId: number
+  readOnly?: boolean
+}>()
+
+const emit = defineEmits<{
+  saved: [id: number]
+  cancelled: []
+}>()
+```
+
+## File Naming
+- Component files: `PascalCase.vue` (e.g., `TransactionList.vue`)
+- Store files: `camelCase.ts` in `src/stores/` (e.g., `transaction.ts`)
+- Service files: `camelCase.ts` in `src/services/` (e.g., `transactionService.ts`)
+
+## State Management (Pinia)
+- All shared state lives in `src/stores/`
+- No `reactive()` or `ref()` at module scope outside of stores
+- Use `defineStore` with the Composition API style:
+
+```typescript
+export const useTransactionStore = defineStore('transaction', () => {
+  const items = ref<Transaction[]>([])
+  async function fetchAll() { /* ... */ }
+  return { items, fetchAll }
+})
+```
+
+## API Calls
+All HTTP calls go through typed service modules in `src/services/` — never call Axios directly from a component:
+
+```typescript
+// src/services/transactionService.ts
+export async function createTransaction(req: CreateTransactionRequest): Promise<Transaction> {
+  const { data } = await axios.post<Transaction>('/api/transactions', req)
+  return data
+}
+```
+
+## UI: Mobile vs Desktop
+- **Desktop views**: use Vuetify 3 components (`v-btn`, `v-card`, `v-data-table`, etc.)
+- **Mobile views**: use Framework7-Vue components (`f7-button`, `f7-card`, `f7-list`, etc.)
+- Never mix Vuetify and Framework7 in the same component
+
+## Internationalization
+Never hardcode user-visible strings — always use vue-i18n:
+
+```vue
+<!-- BAD -->
+<span>Create Transaction</span>
+
+<!-- GOOD -->
+<span>{{ t('transaction.create') }}</span>
+```
+
+Add new i18n keys to `src/locales/` for all supported languages.
+
+## Template Rules
+- Always provide `:key` in `v-for`; key must be unique and stable (prefer IDs)
+- Use `v-if` for conditional rendering (not `v-show`) unless the element toggles frequently
+- No direct DOM manipulation via `document.*`; use Vue template directives and `ref`
+
+## Error Handling in Components
+Show user-friendly messages; log technical details:
+
+```typescript
+try {
+  await store.save()
+} catch (err) {
+  console.error('Failed to save transaction', err)
+  errorMessage.value = t('errors.saveFailed')
+}
+```

@@ -1,0 +1,90 @@
+---
+description: Go backend coding standards for ezbookkeeping
+globs: pkg/**/*.go, cmd/**/*.go
+alwaysApply: false
+---
+
+# Go Backend Standards
+
+## Package Naming
+- Short, lowercase, no underscores, no plurals: `api`, `services`, `models`, `converters`
+- Package name must match directory name
+
+## Error Handling
+Always wrap errors with context; never silently discard:
+
+```go
+// BAD
+if err != nil {
+    return nil, err
+}
+
+// GOOD
+if err != nil {
+    return nil, fmt.Errorf("create transaction: %w", err)
+}
+```
+
+Never use `_` to discard errors from functions that return one.
+
+## Gin Handler Pattern
+Handlers are thin — no business logic, only request parsing and response formatting:
+
+```go
+// GOOD
+func (a *TransactionApi) CreateTransaction(c *gin.Context) {
+    var req models.TransactionCreateRequest
+    if err := c.ShouldBindJSON(&req); err != nil {
+        c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+        return
+    }
+    result, err := a.transactionService.Create(c.Request.Context(), req)
+    if err != nil {
+        // handle
+        return
+    }
+    c.JSON(http.StatusOK, result)
+}
+```
+
+## xorm Models
+Struct tags must include both `xorm` and `json` tags:
+
+```go
+type Transaction struct {
+    Id          int64   `xorm:"pk autoincr" json:"id"`
+    Amount      int64   `xorm:"notnull" json:"amount"`
+    AccountId   int64   `xorm:"index notnull" json:"accountId"`
+    CreatedAt   int64   `xorm:"created" json:"createdAt"`
+}
+```
+
+## Logging
+Use logrus with structured fields — never `fmt.Println` or bare `log.Print`:
+
+```go
+// BAD
+fmt.Println("transaction created")
+
+// GOOD
+log.WithFields(logrus.Fields{
+    "userId": userId,
+    "txId":   tx.Id,
+}).Info("transaction created")
+```
+
+## Interfaces for Testability
+Services must be defined as interfaces; inject them via constructors:
+
+```go
+type TransactionService interface {
+    Create(ctx context.Context, req CreateRequest) (*Transaction, error)
+    GetById(ctx context.Context, id int64) (*Transaction, error)
+}
+```
+
+## General Rules
+- No package-level mutable global variables
+- Use `context.Context` as the first argument in service methods
+- Prefer named return values only when they add clarity to error handling
+- Keep functions under 50 lines; extract helpers if longer

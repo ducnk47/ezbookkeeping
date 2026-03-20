@@ -1,0 +1,116 @@
+---
+description: Automated feature development workflow — always follow this lifecycle
+alwaysApply: true
+---
+
+# Feature Development Workflow
+
+Whenever the user asks to **create or update a feature**, follow these 7 steps in order. Do not skip steps.
+
+---
+
+## Step 1 — CLARIFY
+
+Before writing any code, ask targeted questions to lock down requirements. Cover:
+
+- What is the exact user-facing behavior? (acceptance criteria)
+- Which backend endpoints are affected or need to be created?
+- Are there database schema changes (new tables, columns, indexes)?
+- Which UI surfaces are affected (desktop Vuetify views, mobile Framework7 views, or both)?
+- Are there auth/permission constraints?
+- Are there edge cases or error states to handle?
+
+Do NOT proceed to Step 2 until requirements are clear.
+
+---
+
+## Step 2 — DOCUMENT
+
+Create or update `docs/<feature-name>.md` using this template:
+
+```markdown
+# Feature: <Feature Name>
+
+## Overview
+One-paragraph description of what this feature does and why.
+
+## Requirements
+- [ ] Requirement 1
+- [ ] Requirement 2
+
+## API Contract
+### Endpoint: METHOD /api/path
+- Request body: { ... }
+- Response: { ... }
+- Error codes: ...
+
+## Database Schema Changes
+- Table: `table_name` — add column `col_name type`
+- Migration: describe the migration
+
+## UI Components
+- Desktop: list Vuetify components / views affected
+- Mobile: list Framework7 components / views affected
+
+## Acceptance Criteria
+- [ ] Criterion 1
+- [ ] Criterion 2
+```
+
+After writing the doc, add a row to `docs/README.md` linking to it.
+
+---
+
+## Step 3 — PLAN
+
+Use the `CreatePlan` tool to present a structured implementation plan. Break it into concrete todos. Identify which tasks can run in parallel (e.g., backend and frontend implementation can often be parallelized after the API contract is defined).
+
+---
+
+## Step 4 — BACKGROUND AGENTS (when needed)
+
+For large exploration tasks (finding all files related to a domain, understanding an existing feature end-to-end), spawn parallel sub-agents using the Task tool with `subagent_type: "explore"`.
+
+Examples of when to use sub-agents:
+- "Find all files related to transactions" → explore subagent
+- "Understand how the existing auth flow works" → explore subagent
+- "Check all places where a model is used" → explore subagent
+
+Run up to 4 sub-agents in parallel when the investigation areas are independent.
+
+---
+
+## Step 5 — CODE
+
+Implement the feature following these rules:
+
+- **Backend first**: define models → service layer → API handler → route registration
+- **Frontend second**: API service module → Pinia store → Vue components
+- Follow `go-backend.mdc` rules for all Go files
+- Follow `vue-frontend.mdc` rules for all Vue/TS files
+- Never put business logic in Gin handlers; delegate to service layer
+- Never hardcode UI strings; use vue-i18n keys
+
+---
+
+## Step 6 — TEST
+
+After implementation:
+
+1. Write Go unit tests for new service functions and API handlers
+2. Run `go test ./...` — all tests must pass
+3. Write Jest tests for new Vue components or stores
+4. Run `npm run test` — all tests must pass
+5. Run `npm run lint` — no lint errors
+
+Report the test results in your response.
+
+---
+
+## Step 7 — VERIFY
+
+Summarize:
+- What was built (list of files created/modified)
+- Test results (pass counts)
+- Link to the feature doc at `docs/<feature-name>.md`
+- Any follow-up work or known limitations

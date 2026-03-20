@@ -1,0 +1,100 @@
+---
+description: Testing standards for ezbookkeeping Go and Vue/TypeScript tests
+globs: **/*_test.go, src/**/*.spec.ts
+alwaysApply: false
+---
+
+# Testing Standards
+
+## Go Tests
+
+### Table-Driven Tests
+Use table-driven tests for all non-trivial logic:
+
+```go
+func TestCalculateAmount(t *testing.T) {
+    tests := []struct {
+        name     string
+        input    int64
+        expected int64
+        wantErr  bool
+    }{
+        {"positive amount", 100, 100, false},
+        {"zero amount", 0, 0, true},
+        {"negative amount", -50, 0, true},
+    }
+
+    for _, tt := range tests {
+        t.Run(tt.name, func(t *testing.T) {
+            result, err := calculateAmount(tt.input)
+            if tt.wantErr {
+                require.Error(t, err)
+                return
+            }
+            require.NoError(t, err)
+            assert.Equal(t, tt.expected, result)
+        })
+    }
+}
+```
+
+### Assertion Library
+Use `testify/assert` and `testify/require`:
+- `require.*` — stops the test immediately on failure (use for setup/preconditions)
+- `assert.*` — continues the test after failure (use for individual checks)
+
+### Mocking
+Mock service dependencies using interface-implementing structs — no third-party mock libs required:
+
+```go
+type mockTransactionService struct {
+    createFn func(ctx context.Context, req CreateRequest) (*Transaction, error)
+}
+
+func (m *mockTransactionService) Create(ctx context.Context, req CreateRequest) (*Transaction, error) {
+    return m.createFn(ctx, req)
+}
+```
+
+### Coverage Rule
+Every new exported function in `pkg/` and every new Gin handler must have at least one test.
+
+## Frontend Tests (Jest)
+
+### Test Structure
+Follow Arrange-Act-Assert; use descriptive `describe` and `it` blocks:
+
+```typescript
+describe('TransactionStore', () => {
+  it('adds a transaction to the list after create', async () => {
+    // Arrange
+    const store = useTransactionStore()
+    vi.spyOn(transactionService, 'createTransaction').mockResolvedValue(mockTx)
+
+    // Act
+    await store.create({ amount: 100, accountId: 1 })
+
+    // Assert
+    expect(store.items).toContainEqual(mockTx)
+  })
+})
+```
+
+### What to Test
+- Test **behavior**, not implementation details
+- For components: test user interactions and rendered output, not internal state
+- For stores: test that actions produce the expected state changes
+- Mock all Axios/service calls — never make real HTTP requests in tests
+
+### Commands
+```bash
+go test ./...          # Run all Go tests
+go test ./pkg/...      # Run only pkg tests
+npm run test           # Run all frontend Jest tests
+npm run test -- --watch  # Watch mode
+```
+
+### Minimum Coverage Requirements
+- Every new feature must include tests before the PR is considered complete
+- Each new Go service method: at least one happy-path and one error-path test
+- Each new Vue component: at least one render test and one interaction test
